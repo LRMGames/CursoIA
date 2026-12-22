@@ -36,6 +36,7 @@ Las salas se reservan en una planilla compartida y todos los días hay cruces: d
 | ¿Y un JSON que no es un objeto, o un envío vacío? | 400 «El cuerpo de la petición no es válido». | Usuario |
 | ¿Hay límites de tamaño? | Nombre 100 caracteres, correo 254, asistentes 100, envío 10 KB (413). | Usuario |
 | ¿Dónde se guardan los valores ajustables? | Todos en `data/limites.json`, que se lee al arrancar. | Usuario |
+| ¿Y si `limites.json` está mal? | La aplicación no arranca y el error nombra el valor. Está mal si: falta un valor, hay un nombre desconocido, una cifra no es entera o es negativa, es cero (salvo descanso y anticipación), la duración mínima supera la máxima o la zona horaria no existe. | Usuario |
 
 `data/limites.json` debe contener:
 
@@ -71,6 +72,7 @@ Los errores responden `{ "error": "mensaje" }`. «Reserva válida»: sala 1, fec
   - `[]`, `5`, `"hola"`, `null` o un envío vacío dan «El cuerpo de la petición no es válido».
   - Un nombre de 101 caracteres da «El nombre no es válido»; un correo de 255, «El correo no es válido»; 101 asistentes, **400** «El número de asistentes no puede superar 100»; un envío de más de 10240 bytes, **413** «La petición es demasiado grande». En los límites exactos (100, 254, 100) responde **201**.
   - Con varios errores responde solo el primero, en el orden de la tabla de decisiones.
+  - Con una configuración mal escrita (ver la tabla de decisiones), la aplicación no arranca y el error menciona `limites.json` y el valor.
 
 ## Fuera de alcance
 

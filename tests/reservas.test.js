@@ -621,3 +621,33 @@ test('CA-06 la aplicación lee los valores de data/limites.json', async (t) => {
   const respuesta = await enviar({ ...VALIDA, asistentes: 11 }, 1, `http://127.0.0.1:${app.address().port}`);
   assert.deepStrictEqual(respuesta, { estado: 400, datos: { error: 'El número de asistentes no puede superar 10' } });
 });
+
+// Cada caso: qué se estropea y el nombre del valor que el error debe mencionar.
+const CONFIGURACIONES_MALAS = [
+  ['falta un valor', { descansoMinutos: undefined }, 'descansoMinutos'],
+  ['hay un nombre desconocido', { descansoMinuto: 5 }, 'descansoMinuto'],
+  ['una cifra es texto', { descansoMinutos: '5' }, 'descansoMinutos'],
+  ['una cifra no es entera', { asistentesMaximo: 2.5 }, 'asistentesMaximo'],
+  ['una cifra es negativa', { anticipacionMaximaDias: -5 }, 'anticipacionMaximaDias'],
+  ['la duración mínima es cero', { duracionMinimaMinutos: 0 }, 'duracionMinimaMinutos'],
+  ['la duración máxima es cero', { duracionMaximaHoras: 0 }, 'duracionMaximaHoras'],
+  ['el máximo del nombre es cero', { nombreMaximoCaracteres: 0 }, 'nombreMaximoCaracteres'],
+  ['el máximo del correo es cero', { correoMaximoCaracteres: 0 }, 'correoMaximoCaracteres'],
+  ['el máximo de asistentes es cero', { asistentesMaximo: 0 }, 'asistentesMaximo'],
+  ['el tamaño máximo es cero', { cuerpoMaximoBytes: 0 }, 'cuerpoMaximoBytes'],
+  ['la mínima supera la máxima', { duracionMinimaMinutos: 200 }, 'duracionMinimaMinutos'],
+  ['la zona horaria no existe', { zonaHoraria: 'America/Guayaqil' }, 'zonaHoraria'],
+  ['falta la zona horaria', { zonaHoraria: undefined }, 'zonaHoraria'],
+];
+
+for (const [caso, cambios, clave] of CONFIGURACIONES_MALAS) {
+  test(`CA-06 la aplicación no arranca si ${caso}`, () => {
+    // Pasar por JSON quita los valores undefined: la clave queda ausente.
+    const limites = JSON.parse(JSON.stringify({ ...LIMITES, ...cambios }));
+    assert.throws(() => crearApp({ limites }), new RegExp(`limites\\.json.*\\b${clave}\\b`));
+  });
+}
+
+test('CA-06 la aplicación arranca con descanso y anticipación en cero', () => {
+  assert.doesNotThrow(() => crearApp({ limites: { ...LIMITES, descansoMinutos: 0, anticipacionMaximaDias: 0 } }));
+});
