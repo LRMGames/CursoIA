@@ -128,6 +128,7 @@ Número y título en `docs/requerimiento.md`: 1 · Crear una reserva.
 ℹ duration_ms 470.4802
 ```
 - Si una parte no es código (plan de pruebas, documentación): enlace al archivo y cómo lo comprobaste contra el código. No aplica: la entrega es código con sus pruebas.
+- Workflow «Pruebas» en GitHub Actions (Node 22): quedó en verde en el commit `2c10cdd`: https://github.com/LRMGames/CursoIA/actions/runs/50962316275
 
 ## Revisión
 
