@@ -1,76 +1,80 @@
-# Proyecto integrador · Reservas de salas
+# Reservas de salas
 
-Proyecto final del curso **«Desarrollo con agentes de código (Claude Code)»**. Vas a construir con Claude una función de un sistema de reservas de salas de reunión: especificarla, escribir sus pruebas, construirla, revisarla y entregarla.
+API para reservar salas de reunión y evitar que dos equipos lleguen a la misma sala a la misma hora. Hecha en Node.js **sin dependencias** y sin base de datos.
 
-- El pedido está en [`docs/requerimiento.md`](docs/requerimiento.md). Está **incompleto a propósito**: tiene preguntas abiertas que tú decides en tu especificación.
-- Tu entrega es [`docs/proyecto-final.md`](docs/proyecto-final.md).
-- Node.js **sin dependencias**: no hace falta `npm install`.
+Proyecto integrador del curso «Desarrollo con agentes de código (Claude Code)».
 
-> **⚠️ Nada real en este repositorio.** Tu repositorio va a GitHub. No pongas datos reales de personas (nombres, correos, teléfonos de compañeros o clientes), ni código, documentos o secretos (claves, contraseñas, tokens) de la empresa. Usa datos inventados como `ana@ejemplo.com`. Si alguna vez una clave llega a subirse, hay que cambiarla: borrarla en un commit nuevo no basta, sigue en el historial.
+## Qué está construido
 
-## 1 · Crea tu repositorio desde la plantilla
+**Función 1 · Crear una reserva** de [`docs/requerimiento.md`](docs/requerimiento.md). Sus reglas están en la [especificación 001](docs/specs/001-crear-reserva.md) y la entrega en [`docs/proyecto-final.md`](docs/proyecto-final.md).
 
-1. En la página de esta plantilla, **Use this template › Create a new repository**.
-2. Dueño: tu cuenta. Nombre: por ejemplo `reservas-de-salas`. Visibilidad: **Public** (el instructor lo puede ver sin que lo invites). **Create repository**.
-3. En tu repositorio nuevo, **Code › HTTPS** y copia la dirección.
+Todavía **no** se puede ver ni cancelar reservas, ni reservar desde la página: la página solo muestra las salas.
 
-## 2 · Clónalo y comprueba que funciona
+## Cómo se corre
+
+Necesita Node.js 20 o superior. No hace falta `npm install`.
 
 ```
-git clone https://github.com/TU-USUARIO/reservas-de-salas.git
-cd reservas-de-salas
-npm test
 npm start
 ```
 
-`npm test` termina con `# fail 0`. `npm start` deja la página en http://localhost:3000 (detenlo con `Ctrl+C`).
+La aplicación queda en http://localhost:3000, solo en tu computadora. Se detiene con `Ctrl+C`. Las reservas se guardan en memoria: se pierden al detenerla.
 
-## 3 · Trabaja con Claude
+## Cómo se crea una reserva
 
-```
-claude --permission-mode manual
-```
+`POST /api/salas/{id}/reservas`, donde `{id}` es la sala (las salas están en `GET /api/salas`). Con la aplicación en marcha, en PowerShell:
 
-1. Elige una función de `docs/requerimiento.md` (si no sabes cuál, la 1: crear una reserva).
-2. Especificación primero: que Claude te entreviste con las preguntas abiertas y escriba `docs/specs/001-<nombre>.md` con la plantilla (como máximo 6 criterios).
-3. Pruebas primero: que fallen (rojo). Después, la implementación hasta verde.
-4. Revisa lo que hizo y completa `docs/proyecto-final.md`.
-
-Trabajas en `main`, sin ramas. Si Claude te propone crear una rama, respóndele que no.
-
-## 4 · Guarda y sube
-
-```
-git add -A
-git commit -m "Proyecto final: función 1"
-git push
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/salas/1/reservas -ContentType 'application/json' -Body '{"fecha":"2026-diciembre-01","horaInicio":"09:00","horaFin":"10:00","nombre":"Ana","correo":"ana@ejemplo.com","asistentes":4}'
 ```
 
-Recarga tu repositorio en GitHub: deben estar tus archivos. En la pestaña **Actions**, el workflow «Pruebas» corre `npm test` en cada push.
+Responde `201` con el `id` de la reserva. Si la repites, responde `409` porque la sala ya está ocupada.
 
-## 5 · Entrega
+| Regla | Valor |
+|---|---|
+| Descanso entre reservas de una sala | 5 minutos como mínimo |
+| Duración | De 10 minutos a 3 horas, sin cruzar la medianoche |
+| Fechas | Pasado sin límite; hasta 30 días hacia adelante |
+| Formato | Fecha `2026-diciembre-01`, hora de 24 horas `09:00` |
+| Zona horaria | `America/Guayaquil` |
+| Capacidad | Se puede superar; la respuesta trae un `aviso` |
 
-1. `docs/proyecto-final.md` completo y subido.
-2. Pega el enlace de tu repositorio donde indique el instructor (chat de Meet u hoja de entregas).
-3. Si tu repositorio es **privado**, invita al instructor: **Settings › Collaborators › Add people**.
+Las cifras y la zona horaria se cambian en [`data/limites.json`](data/limites.json) y se aplican al reiniciar. Si el archivo está mal escrito, la aplicación no arranca y dice qué valor revisar.
 
-## Si algo falla
+## Cómo se prueban los criterios
 
-- **`git push` pide usuario y contraseña.** La contraseña de GitHub no sirve para git. En Windows, Git for Windows trae Git Credential Manager: se abre una ventana para iniciar sesión con el navegador. En macOS o Linux, si la terminal pide contraseña, pega un *personal access token* (GitHub › Settings › Developer settings › Personal access tokens), o instala GitHub CLI y corre `gh auth login`.
-- **`Author identity unknown`.** Git no sabe tu nombre: `git config --global user.name "Tu Nombre"` y `git config --global user.email "tu-correo"`, y repite el commit.
-- **No tienes git o no logras autenticarte.** Hazlo desde la web de GitHub: abre `docs/proyecto-final.md`, el lápiz (**Edit**) y **Commit changes**; para subir archivos, **Add file › Upload files** (hasta 100 archivos por vez).
-- **`npm test` falla al empezar.** Revisa la versión de Node: `node --version` (20 o más nueva).
+```
+npm test
+```
+
+Termina con `fail 0`. Cada prueba de [`tests/reservas.test.js`](tests/reservas.test.js) empieza con el criterio que comprueba. Para correr solo uno:
+
+```
+node --test --test-name-pattern="CA-02"
+```
+
+| Criterio | Qué comprueba | Una prueba de ejemplo |
+|---|---|---|
+| CA-01 | Crear una reserva responde `201` con el `id` | `crea la reserva y responde 201 solo con el id` |
+| CA-02 | Cruces y descanso responden `409` | `rechaza con 409 los cruces y los descansos de menos de 5 minutos` |
+| CA-03 | Duración y orden de las horas | `rechaza duraciones de 9 y de 181 minutos` |
+| CA-04 | Aviso de capacidad | `avisa cuántas personas quedarían sin asiento` |
+| CA-05 | Fechas, anticipación y formato | `rechaza el día 31 de anticipación` |
+| CA-06 | Datos no válidos, límites y configuración | `rechaza la reserva si falta cualquiera de los seis datos` |
+
+## Antes de usarlo en producción
+
+Faltan HTTPS, usuarios y permisos, y guardar las reservas en disco. Además, otra página web abierta en el mismo equipo podría intentar crear reservas.
 
 ## Qué hay aquí
 
-| Archivo | Para qué |
+| Carpeta o archivo | Para qué |
 |---|---|
-| `docs/requerimiento.md` | El pedido, con sus preguntas abiertas |
-| `docs/specs/plantilla.md` | Plantilla de especificación (criterios CA-01…) |
-| `docs/proyecto-final.md` | Tu entrega |
-| `CLAUDE.md` | Lo que Claude tiene que saber del proyecto |
-| `.claude/settings.json` | Regla que impide a Claude leer `.env` y hooks del equipo |
-| `.claude/hooks/` | `correr-pruebas.js` (corre `npm test` después de cada edición) y `proteger-env.js` |
-| `.github/workflows/pruebas.yml` | Corre `npm test` en GitHub en cada push |
-| `server.js`, `src/`, `public/`, `data/` | La aplicación |
+| `server.js`, `src/`, `public/` | La aplicación |
+| `data/` | Salas y valores ajustables |
 | `tests/` | Las pruebas |
+| `docs/` | Requerimiento, especificación y entrega |
+| `.claude/`, `CLAUDE.md` | Reglas, hooks y agentes usados con Claude Code |
+| `.github/workflows/pruebas.yml` | Corre `npm test` en GitHub en cada push |
+
+Los datos de las pruebas y los ejemplos son inventados.
