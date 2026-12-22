@@ -1,0 +1,11 @@
+{
+  "descansoMinutos": 5,
+  "duracionMinimaMinutos": 10,
+  "duracionMaximaHoras": 3,
+  "anticipacionMaximaDias": 30,
+  "zonaHoraria": "America/Guayaquil",
+  "nombreMaximoCaracteres": 100,
+  "correoMaximoCaracteres": 254,
+  "asistentesMaximo": 100,
+  "cuerpoMaximoBytes": 10240
+}
